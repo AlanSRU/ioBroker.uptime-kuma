@@ -1,0 +1,21 @@
+{
+    "Advanced": "Avanzado",
+    "API key": "Clave de API",
+    "API key (Uptime Kuma 3)": "Clave de API (Uptime Kuma 3)",
+    "apiKeyHelp": "Ajustes > Claves de API; active también \"API and MCP\" en Ajustes > General",
+    "Authentication": "Autenticación",
+    "None (authentication disabled in Uptime Kuma)": "Ninguna (autenticación desactivada en Uptime Kuma)",
+    "offlineDelayHelp": "info.connection solo pasa a false si la conexión sigue caída durante este tiempo",
+    "Password": "Contraseña",
+    "passwordHelp": "La cuenta no debe usar autenticación de dos factores",
+    "Report offline after": "Indicar desconectado tras",
+    "Request timeout": "Tiempo de espera de solicitud",
+    "Server address": "Dirección del servidor",
+    "Test connection": "Probar conexión",
+    "Uptime Kuma server": "Servidor de Uptime Kuma",
+    "urlHelp": "Como en el navegador, p. ej. http://192.168.1.10:3001 o https://status.example.com",
+    "User name": "Usuario",
+    "User name and password": "Usuario y contraseña",
+    "Verify the server certificate": "Verificar el certificado del servidor",
+    "verifyTlsHelp": "Desactivar para un certificado autofirmado"
+}

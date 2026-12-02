@@ -1,0 +1,21 @@
+{
+    "Advanced": "Geavanceerd",
+    "API key": "API-sleutel",
+    "API key (Uptime Kuma 3)": "API-sleutel (Uptime Kuma 3)",
+    "apiKeyHelp": "Instellingen > API-sleutels; schakel ook \"API and MCP\" in onder Instellingen > Algemeen",
+    "Authentication": "Authenticatie",
+    "None (authentication disabled in Uptime Kuma)": "Geen (authenticatie uitgeschakeld in Uptime Kuma)",
+    "offlineDelayHelp": "info.connection wordt pas false als een verbroken verbinding zo lang weg blijft",
+    "Password": "Wachtwoord",
+    "passwordHelp": "Het account mag geen tweefactorauthenticatie gebruiken",
+    "Report offline after": "Offline melden na",
+    "Request timeout": "Time-out van verzoeken",
+    "Server address": "Serveradres",
+    "Test connection": "Verbinding testen",
+    "Uptime Kuma server": "Uptime Kuma-server",
+    "urlHelp": "Zoals in de browser, bijv. http://192.168.1.10:3001 of https://status.example.com",
+    "User name": "Gebruikersnaam",
+    "User name and password": "Gebruikersnaam en wachtwoord",
+    "Verify the server certificate": "Servercertificaat controleren",
+    "verifyTlsHelp": "Uitschakelen voor een zelfondertekend certificaat"
+}

@@ -1,0 +1,140 @@
+{
+    "i18n": true,
+    "type": "panel",
+    "items": {
+        "hdrServer": {
+            "type": "header",
+            "text": "Uptime Kuma server",
+            "size": 3,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "url": {
+            "type": "text",
+            "label": "Server address",
+            "help": "urlHelp",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 8,
+            "lg": 6,
+            "xl": 6
+        },
+        "verifyTls": {
+            "type": "checkbox",
+            "label": "Verify the server certificate",
+            "help": "verifyTlsHelp",
+            "hidden": "!(data.url || '').trim().toLowerCase().startsWith('https')",
+            "xs": 12,
+            "sm": 12,
+            "md": 4,
+            "lg": 4,
+            "xl": 4
+        },
+        "authMode": {
+            "type": "select",
+            "label": "Authentication",
+            "newLine": true,
+            "options": [
+                { "label": "API key (Uptime Kuma 3)", "value": "apiKey" },
+                { "label": "User name and password", "value": "password" },
+                { "label": "None (authentication disabled in Uptime Kuma)", "value": "none" }
+            ],
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "apiKey": {
+            "type": "password",
+            "label": "API key",
+            "help": "apiKeyHelp",
+            "repeat": false,
+            "visible": true,
+            "hidden": "data.authMode !== 'apiKey'",
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "username": {
+            "type": "text",
+            "label": "User name",
+            "hidden": "data.authMode !== 'password'",
+            "xs": 12,
+            "sm": 6,
+            "md": 3,
+            "lg": 3,
+            "xl": 3
+        },
+        "password": {
+            "type": "password",
+            "label": "Password",
+            "help": "passwordHelp",
+            "repeat": false,
+            "visible": true,
+            "hidden": "data.authMode !== 'password'",
+            "xs": 12,
+            "sm": 6,
+            "md": 3,
+            "lg": 3,
+            "xl": 3
+        },
+        "testConnection": {
+            "type": "sendTo",
+            "command": "testConnection",
+            "label": "Test connection",
+            "jsonData": "{\"url\": ${JSON.stringify(data.url || '')}, \"authMode\": ${JSON.stringify(data.authMode || '')}, \"apiKey\": ${JSON.stringify(data.apiKey || '')}, \"username\": ${JSON.stringify(data.username || '')}, \"password\": ${JSON.stringify(data.password || '')}, \"verifyTls\": ${data.verifyTls !== false}, \"requestTimeout\": ${Number(data.requestTimeout) || 10}}",
+            "showProcess": true,
+            "variant": "outlined",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 3,
+            "xl": 3
+        },
+        "hdrAdvanced": {
+            "type": "header",
+            "text": "Advanced",
+            "size": 3,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "requestTimeout": {
+            "type": "number",
+            "label": "Request timeout",
+            "unit": "s",
+            "min": 2,
+            "max": 60,
+            "newLine": true,
+            "xs": 12,
+            "sm": 6,
+            "md": 3,
+            "lg": 2,
+            "xl": 2
+        },
+        "offlineDelay": {
+            "type": "number",
+            "label": "Report offline after",
+            "help": "offlineDelayHelp",
+            "unit": "s",
+            "min": 0,
+            "max": 600,
+            "xs": 12,
+            "sm": 6,
+            "md": 3,
+            "lg": 2,
+            "xl": 2
+        }
+    }
+}

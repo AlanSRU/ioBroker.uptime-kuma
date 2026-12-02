@@ -1,0 +1,133 @@
+{
+  "common": {
+    "name": "uptime-kuma",
+    "version": "0.0.1",
+    "news": {
+      "0.0.1": {
+        "en": "Initial version",
+        "de": "Erste Version",
+        "ru": "Первая версия",
+        "pt": "Versão inicial",
+        "nl": "Eerste versie",
+        "fr": "Version initiale",
+        "it": "Versione iniziale",
+        "es": "Versión inicial",
+        "pl": "Pierwsza wersja",
+        "uk": "Перша версія",
+        "zh-cn": "初始版本"
+      }
+    },
+    "titleLang": {
+      "en": "Uptime Kuma",
+      "de": "Uptime Kuma",
+      "ru": "Uptime Kuma",
+      "pt": "Uptime Kuma",
+      "nl": "Uptime Kuma",
+      "fr": "Uptime Kuma",
+      "it": "Uptime Kuma",
+      "es": "Uptime Kuma",
+      "pl": "Uptime Kuma",
+      "uk": "Uptime Kuma",
+      "zh-cn": "Uptime Kuma"
+    },
+    "desc": {
+      "en": "Brings the monitors of an Uptime Kuma server into ioBroker: live up/down status, response time, uptime, certificate expiry, with pause and resume",
+      "de": "Bringt die Monitore eines Uptime-Kuma-Servers nach ioBroker: Live-Status (up/down), Antwortzeit, Verfügbarkeit, Zertifikatsablauf, mit Pausieren und Fortsetzen",
+      "ru": "Передаёт мониторы сервера Uptime Kuma в ioBroker: состояние в реальном времени, время отклика, доступность, срок действия сертификата, с паузой и возобновлением",
+      "pt": "Traz os monitores de um servidor Uptime Kuma para o ioBroker: estado em tempo real, tempo de resposta, disponibilidade, validade do certificado, com pausa e retomada",
+      "nl": "Brengt de monitors van een Uptime Kuma-server naar ioBroker: live status, responstijd, uptime, vervaldatum van certificaten, met pauzeren en hervatten",
+      "fr": "Intègre les moniteurs d'un serveur Uptime Kuma dans ioBroker : état en direct, temps de réponse, disponibilité, expiration des certificats, avec pause et reprise",
+      "it": "Porta i monitor di un server Uptime Kuma in ioBroker: stato in tempo reale, tempo di risposta, disponibilità, scadenza dei certificati, con pausa e ripresa",
+      "es": "Lleva los monitores de un servidor Uptime Kuma a ioBroker: estado en directo, tiempo de respuesta, disponibilidad, caducidad de certificados, con pausa y reanudación",
+      "pl": "Przenosi monitory serwera Uptime Kuma do ioBroker: stan na żywo, czas odpowiedzi, dostępność, wygaśnięcie certyfikatów, z wstrzymywaniem i wznawianiem",
+      "uk": "Передає монітори сервера Uptime Kuma в ioBroker: стан у реальному часі, час відгуку, доступність, термін дії сертифіката, з паузою та відновленням",
+      "zh-cn": "将 Uptime Kuma 服务器的监控项接入 ioBroker：实时在线状态、响应时间、可用率、证书到期，并可暂停和恢复"
+    },
+    "authors": [
+      "Alan Paris <alan.paris@scottish.rugby>"
+    ],
+    "keywords": [
+      "uptime-kuma",
+      "uptime",
+      "monitoring",
+      "status",
+      "availability"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "uptime-kuma.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/AlanSRU/ioBroker.uptime-kuma/main/admin/uptime-kuma.png",
+    "readme": "https://github.com/AlanSRU/ioBroker.uptime-kuma/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 2,
+    "mode": "daemon",
+    "type": "infrastructure",
+    "compact": true,
+    "nogit": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ],
+    "supportedMessages": {
+      "custom": true
+    }
+  },
+  "native": {
+    "url": "",
+    "authMode": "apiKey",
+    "apiKey": "",
+    "username": "",
+    "password": "",
+    "verifyTls": true,
+    "requestTimeout": 10,
+    "offlineDelay": 30
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": "Device or service connected",
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ],
+  "protectedNative": [
+    "apiKey",
+    "username",
+    "password"
+  ],
+  "encryptedNative": [
+    "apiKey",
+    "password"
+  ]
+}

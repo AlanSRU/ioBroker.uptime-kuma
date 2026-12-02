@@ -1,0 +1,21 @@
+{
+    "Advanced": "Додатково",
+    "API key": "Ключ API",
+    "API key (Uptime Kuma 3)": "Ключ API (Uptime Kuma 3)",
+    "apiKeyHelp": "Налаштування > Ключі API; також увімкніть \"API and MCP\" у Налаштування > Загальні",
+    "Authentication": "Автентифікація",
+    "None (authentication disabled in Uptime Kuma)": "Немає (автентифікацію вимкнено в Uptime Kuma)",
+    "offlineDelayHelp": "info.connection стає false, лише якщо з'єднання відсутнє довше за цей час",
+    "Password": "Пароль",
+    "passwordHelp": "Обліковий запис не повинен використовувати двофакторну автентифікацію",
+    "Report offline after": "Повідомляти про відключення через",
+    "Request timeout": "Тайм-аут запиту",
+    "Server address": "Адреса сервера",
+    "Test connection": "Перевірити з'єднання",
+    "Uptime Kuma server": "Сервер Uptime Kuma",
+    "urlHelp": "Як у браузері, наприклад http://192.168.1.10:3001 або https://status.example.com",
+    "User name": "Ім'я користувача",
+    "User name and password": "Ім'я користувача та пароль",
+    "Verify the server certificate": "Перевіряти сертифікат сервера",
+    "verifyTlsHelp": "Вимкніть для самопідписаного сертифіката"
+}
