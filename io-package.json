@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "uptime-kuma",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "news": {
+      "0.0.2": {
+        "en": "Initial version: live monitor status, statistics, certificate info, summary, pause and resume",
+        "de": "Erste Version: Live-Monitorstatus, Statistik, Zertifikat, Fazit, Pause und Fortfahren",
+        "ru": "Начальная версия: статус монитора в реальном времени, статистика, информация о сертификате, сводка, пауза и возобновление",
+        "pt": "Versão inicial: status do monitor ao vivo, estatísticas, certificado, resumo e pausa",
+        "nl": "Eerste versie: live monitorstatus, statistieken, certificaatinformatie, samenvatting, pauze en hervatten",
+        "fr": "Version initiale : état du moniteur en direct, statistiques, informations sur le certificat, résumé, pause et reprise",
+        "it": "Versione iniziale: stato live monitor, statistiche, dati sul certificato, riepilogo",
+        "es": "Versión inicial: estado del monitor en vivo, estadísticas, información del certificado, resumen, pausa y reanudación",
+        "pl": "Wersja początkowa: stan monitorowania na żywo, statystyki, informacje o certyfikacie, podsumowanie, pauza i wznowienie",
+        "uk": "Початкова версія: стан монітора в реальному часі, статистика, інформація про сертифікат, резюме, пауза та відновлення",
+        "zh-cn": "初始版本：实时监控器状态、统计信息、证书信息、摘要、暂停和恢复"
+      },
       "0.0.1": {
         "en": "Initial version",
         "de": "Erste Version",
