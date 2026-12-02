@@ -1,6 +1,6 @@
 {
   "name": "iobroker.uptime-kuma",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Brings the monitors of an Uptime Kuma server into ioBroker: live up/down status, response time, uptime, certificate expiry, with pause and resume",
   "author": {
     "name": "Alan Paris",

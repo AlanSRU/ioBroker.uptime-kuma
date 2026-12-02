@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "uptime-kuma",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "news": {
+      "0.0.3": {
+        "en": "Certificate pinning: with verification off, accept only the server certificate with the configured SHA-256 fingerprint\nMonitors inside a group are renamed when the group is renamed, moved or deleted\nUptime Kuma 2: log in only once the server is ready for it; right after a server start the first login could go unanswered",
+        "de": "Zertifikat-Pinning: Bei deaktivierter Prüfung nur das Serverzertifikat mit dem SHA-256-Fingerabdruck akzeptieren\nMonitore in einer Gruppe werden umbenannt, verschoben oder gelöscht\nUptime Kuma 2: Loggen Sie sich erst ein, wenn der Server bereit ist.",
+        "ru": "Прикрепление сертификата: если проверка выключена, принимайте только сертификат сервера с настроенным отпечатком SHA-256\nМониторы внутри группы переименовываются при переименовании, перемещении или удалении группы\nUptime Kuma 2: входите в систему только после того, как сервер будет готов к работе; сразу после запуска сервера первый вход в систему может остаться без ответа",
+        "pt": "Fixação: com a verificação desativada, aceite somente o certificado do servidor com a impressão digital SHA-256\nMonitores dentro de um grupo são renomeados, movidos ou excluídos\nUptime Kuma 2: faça login somente quando o servidor estiver pronto; o primeiro login pode ficar sem resposta",
+        "nl": "Certificaat vastzetten: als de verificatie is uitgeschakeld, accepteer dan alleen het servercertificaat met de geconfigureerde SHA-256-vingerafdruk\nMonitoren binnen een groep krijgen een andere naam als de groep wordt hernoemd, verplaatst of verwijderd\nUptime Kuma 2: meld u pas aan als de server er klaar voor is; direct na het starten van een server kan de eerste aanmelding onbeantwoord blijven",
+        "fr": "Épinglage du certificat : vérification désactivée, n'acceptez que le certificat du serveur avec l'empreinte SHA-256 configurée\nLes écrans d'un groupe sont renommés lorsque celui-ci est renommé, déplacé ou supprimé\nUptime Kuma 2 : connectez-vous une fois que le serveur est prêt ; la première connexion peut rester sans réponse",
+        "it": "Certificate pinning: con verifica disattivata, accetta solo il certificato del server con l'impronta SHA-256\nI monitor di un gruppo vengono rinominati, spostati o eliminati\nUptime Kuma 2: acceda solo quando il server è pronto; subito dopo l'avvio il primo accesso potrebbe rimanere senza risposta",
+        "es": "Fijación de certificados: con la verificación desactivada, acepte solo el certificado de servidor con la huella SHA-256 configurada\nLos monitores de un grupo cambian de nombre cuando se cambia el grupo, se mueve o se elimina\nUptime Kuma 2: inicie sesión solo cuando el servidor esté preparado; justo después de iniciar el servidor, puede quedar sin respuesta",
+        "pl": "Przypinanie certyfikatu: przy wyłączonej weryfikacji akceptuj tylko certyfikat serwera ze skonfigurowanym odciskiem palca SHA-256\nZmiana monitorów wewnątrz grupy jest zmieniana, gdy grupa zostanie zmieniona, przeniesiona lub usunięta\nUptime Kuma 2: zaloguj się tylko wtedy, gdy serwer jest gotowy; zaraz po uruchomieniu serwera pierwsze logowanie może pozostać bez odpowiedzi",
+        "uk": "Закріплення сертифіката: при вимкненому підтвердженні приймайте лише сертифікат сервера з налаштованим відбитком SHA-256\nМонітори всередині групи перейменуються при перейменуванні, переміщенні або видаленні групи\nЧас безперебійної роботи Kuma 2: увійдіть лише після того, як сервер буде готовий до цього; відразу після запуску сервера перший вхід може залишитися без відповіді",
+        "zh-cn": "证书固定：关闭验证后，仅接受带有已配置 SHA-256 指纹的服务器证书\n重命名、移动或删除组时，组内的监视器会被重命名\nUptime Kuma 2：只有在服务器准备就绪后才能登录；服务器启动后，第一次登录可能得不到答复"
+      },
       "0.0.2": {
         "en": "Initial version: live monitor status, statistics, certificate info, summary, pause and resume",
         "de": "Erste Version: Live-Monitorstatus, Statistik, Zertifikat, Fazit, Pause und Fortfahren",

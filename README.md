@@ -108,7 +108,7 @@ sendTo('uptime-kuma.0', 'resumeMonitor', { monitor: 12 }, res => log(JSON.string
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.0.3 (2026-12-02)
 
 - (Alan Paris) Certificate pinning: with verification off, accept only the server certificate with the configured SHA-256 fingerprint
 - (Alan Paris) Monitors inside a group are renamed when the group is renamed, moved or deleted
