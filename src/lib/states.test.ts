@@ -100,4 +100,24 @@ describe('states', () => {
         expect(s.get('server.version')).to.equal('2.5.13');
         expect(JSON.stringify([...s.values()])).not.to.contain('hunter2');
     });
+
+    it('removes deleted monitors but keeps (and does not report again) those with history settings', async () => {
+        const fa = new FakeAdapter();
+        const w = new ObjectWriter(fa.asAdapter(), () => false);
+        const m = new KumaModel();
+        m.applyMonitorList(v2MonitorList(), true);
+        for (const mon of m.monitors.values()) {
+            await writeMonitor(w, mon);
+        }
+        await fa.extendObject('monitors.3.up', { common: { custom: { 'history.0': { enabled: true } } } } as never);
+        const keep = ['1', '2', '4', '5', '6'];
+        expect(await w.removeStale('monitors', keep)).to.deep.equal(['7']);
+        expect(fa.objects.has('monitors.7')).to.equal(false);
+        expect(fa.objects.has('monitors.3.up')).to.equal(true);
+        expect(fa.logs.filter(l => l.includes('monitors.3'))).to.have.length(1);
+        // every later flush: nothing to report, no second log line
+        expect(await w.removeStale('monitors', keep)).to.deep.equal([]);
+        expect(await w.remove('monitors.3')).to.equal(false);
+        expect(fa.logs.filter(l => l.includes('monitors.3'))).to.have.length(1);
+    });
 });

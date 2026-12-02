@@ -35,9 +35,7 @@ export const DATA_EVENTS = [
     'avgPing',
     'certInfo',
     'stats',
-    'maintenanceList',
 ] as const;
-export type DataEvent = (typeof DATA_EVENTS)[number];
 
 /**
  * Error from the client.
@@ -72,8 +70,8 @@ interface Ack {
  * Emits:
  * - `ready` once logged in and the first monitor list has arrived (again after every reconnect),
  * - `disconnected` (reason) when an established connection drops; socket.io then reconnects by itself,
- * - `failed` (KumaError) when connecting or logging in failed; for `auth` errors the client stops,
- *   for others socket.io keeps retrying,
+ * - `failed` (KumaError) when connecting or logging in failed. After a transport error socket.io keeps
+ *   retrying; after any other error the client stops (`isStopped`) and the owner must start a new one,
  * - one event per entry of DATA_EVENTS with the server's arguments.
  */
 export class KumaClient extends EventEmitter {
@@ -106,6 +104,11 @@ export class KumaClient extends EventEmitter {
         this.socket?.close();
         this.socket = undefined;
         this.ready = false;
+    }
+
+    /** True after `close()` or an error that the client does not recover from by itself. */
+    public get isStopped(): boolean {
+        return this.closed;
     }
 
     /** True while logged in and the monitor list has arrived. */
@@ -402,10 +405,9 @@ export class KumaClient extends EventEmitter {
             return;
         }
         const e = err instanceof KumaError ? err : new KumaError('connection', errorMessage(err));
-        if (e.kind === 'auth') {
-            // retrying with the same credentials only feeds the server's login rate limiter
-            this.close();
-        }
+        // Errors that reach here (HTTP sign-in, socket login, re-sign-in) are not retried by socket.io, which
+        // only reconnects after transport errors (`connect_error`). Stop, so the owner starts a fresh client.
+        this.close();
         this.emit('failed', e);
     }
 }

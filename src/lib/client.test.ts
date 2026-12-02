@@ -146,6 +146,22 @@ describe('KumaClient', function () {
         const e = await failure(c);
         expect(e.kind).to.equal('connection');
         expect(e.message).to.contain('ECONNREFUSED');
+        // a socket error: socket.io keeps retrying
+        expect(c.isStopped).to.equal(false);
+    });
+
+    it('stops when the sign-in request fails, so the owner can start again', async () => {
+        const c = new KumaClient({
+            url: 'http://127.0.0.1:1',
+            auth: { mode: 'password', username: USER, password: PASSWORD },
+            verifyTls: true,
+            timeoutMs: 2000,
+        });
+        clients.push(c);
+        const e = await failure(c);
+        expect(e.kind).to.equal('connection');
+        // no socket exists yet, so nothing would retry
+        expect(c.isStopped).to.equal(true);
     });
 
     it('probe() returns the server info and closes', async () => {

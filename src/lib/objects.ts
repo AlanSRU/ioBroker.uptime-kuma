@@ -70,25 +70,6 @@ export class ObjectWriter {
         await this.ensure(id, { type: 'channel', common: { name }, native: {} });
     }
 
-    /**
-     * Creates a device. With `keepUserName` an existing device is left alone, so a name the user
-     * gave it in the admin survives; otherwise the name follows the configuration.
-     */
-    public async device(
-        id: string,
-        name: ioBroker.StringOrTranslated,
-        native: Record<string, unknown> = {},
-        keepUserName = false,
-    ): Promise<void> {
-        if (keepUserName && !this.created.has(id) && !this.isUnloaded()) {
-            await this.adapter.setObjectNotExistsAsync(id, { type: 'device', common: { name }, native });
-            this.created.add(id);
-            this.existing.add(id);
-            return;
-        }
-        await this.ensure(id, { type: 'device', common: { name }, native });
-    }
-
     /** Creates a state object. Booleans default to read-only indicators unless `write` is given. */
     public async defineState(id: string, spec: StateSpec): Promise<void> {
         const common: ioBroker.StateCommon = {
@@ -117,7 +98,7 @@ export class ObjectWriter {
         await this.adapter.setStateChangedAsync(id, { val, ack: true });
     }
 
-    /** Deletes children of `parent` whose key is not in `keep` (an entity removed on the firewall). */
+    /** Deletes children of `parent` whose key is not in `keep`; returns the keys actually deleted. */
     public async removeStale(parent: string, keep: Iterable<string>): Promise<string[]> {
         const keepSet = new Set(keep);
         const removed: string[] = [];
@@ -125,8 +106,9 @@ export class ObjectWriter {
             if (keepSet.has(key) || this.isUnloaded()) {
                 continue;
             }
-            await this.remove(`${parent}.${key}`);
-            removed.push(key);
+            if (await this.remove(`${parent}.${key}`)) {
+                removed.push(key);
+            }
         }
         return removed;
     }
@@ -134,10 +116,12 @@ export class ObjectWriter {
     /**
      * Deletes an object and all its children, unless one of them has user settings in `common.custom`
      * (history, InfluxDB, …): then the subtree stays, so those settings are not lost.
+     *
+     * @returns true when the objects were deleted, false when they were kept
      */
-    public async remove(id: string): Promise<void> {
+    public async remove(id: string): Promise<boolean> {
         if (this.kept.has(id)) {
-            return;
+            return false;
         }
         const own = await this.adapter.getObjectAsync(id);
         const children = await this.adapter.getForeignObjectsAsync(`${this.adapter.namespace}.${id}.*`);
@@ -153,7 +137,7 @@ export class ObjectWriter {
             this.adapter.log.info(
                 `Not deleting ${id}: ${custom._id} has history or other custom settings. Delete it in the objects view if it is no longer needed.`,
             );
-            return;
+            return false;
         }
         await this.adapter.delObjectAsync(id, { recursive: true });
         const prefix = `${id}.`;
@@ -164,6 +148,7 @@ export class ObjectWriter {
                 }
             }
         }
+        return true;
     }
 
     private async ensure(id: string, obj: ioBroker.SettableObject): Promise<void> {

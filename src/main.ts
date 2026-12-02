@@ -11,6 +11,9 @@ import { errorMessage, toNumber } from './lib/util';
 
 /** After a rejected login the same credentials are tried again after this long (they may have been fixed). */
 const AUTH_RETRY_MS = 5 * 60_000;
+/** Back-off for restarting the client after a connection error it does not retry by itself. */
+const RESTART_MIN_MS = 5_000;
+const RESTART_MAX_MS = 5 * 60_000;
 
 class UptimeKuma extends utils.Adapter {
     private settings?: Settings;
@@ -26,6 +29,7 @@ class UptimeKuma extends utils.Adapter {
     /** A connection failure was logged as a warning; reset by the next successful connection. */
     private connectWarned = false;
     private connectedOnce = false;
+    private restartDelay = RESTART_MIN_MS;
 
     /** Monitors whose states need writing, and whether summary/server do; flushed one at a time. */
     private readonly dirty = new Set<number>();
@@ -141,6 +145,7 @@ class UptimeKuma extends utils.Adapter {
         }
         this.lastErrorText = '';
         this.connectWarned = false;
+        this.restartDelay = RESTART_MIN_MS;
         if (!this.isConnected) {
             this.isConnected = true;
             this.setState('info.connection', true, true).catch(e =>
@@ -194,19 +199,32 @@ class UptimeKuma extends utils.Adapter {
         } else {
             this.log.debug(`Uptime Kuma: ${text}`);
         }
+        if (!this.client?.isStopped) {
+            // socket.io is retrying by itself
+            if (this.isConnected) {
+                this.onClientDown(text);
+            }
+            return;
+        }
+        // the client has stopped; nothing will come in until a new one is started
+        this.client.removeAllListeners();
+        this.client = undefined;
+        let delay: number;
         if (err.kind === 'auth') {
-            // the client has stopped; nothing will come in until the next attempt
             if (this.isConnected) {
                 this.isConnected = false;
                 this.setState('info.connection', false, true).catch(() => undefined);
             }
-            this.client?.removeAllListeners();
-            this.client = undefined;
-            if (!this.retryTimer) {
-                this.retryTimer = this.setTimeout(() => this.startClient(), AUTH_RETRY_MS);
+            delay = AUTH_RETRY_MS;
+        } else {
+            if (this.isConnected) {
+                this.onClientDown(text);
             }
-        } else if (this.isConnected) {
-            this.onClientDown(text);
+            delay = this.restartDelay;
+            this.restartDelay = Math.min(this.restartDelay * 2, RESTART_MAX_MS);
+        }
+        if (!this.retryTimer) {
+            this.retryTimer = this.setTimeout(() => this.startClient(), delay);
         }
     }
 
@@ -249,9 +267,10 @@ class UptimeKuma extends utils.Adapter {
             this.removed.clear();
             for (const id of ids) {
                 if (w.has(monitorId(id))) {
-                    await w.remove(monitorId(id));
                     this.channelNames.delete(id);
-                    this.log.info(`Monitor ${id} was deleted in Uptime Kuma; removed its objects`);
+                    if (await w.remove(monitorId(id))) {
+                        this.log.info(`Monitor ${id} was deleted in Uptime Kuma; removed its objects`);
+                    }
                 }
             }
         }

@@ -78,7 +78,8 @@ export class KumaModel {
             const m = raw as Record<string, unknown>;
             const id = toNumber(m?.id);
             const name = toStr(m?.name);
-            if (id === undefined || name === undefined) {
+            // ids are SQLite row ids; anything else would make a malformed object id
+            if (id === undefined || !Number.isInteger(id) || id <= 0 || name === undefined) {
                 continue;
             }
             seen.add(id);
