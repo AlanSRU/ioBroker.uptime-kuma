@@ -4,10 +4,13 @@
     "API key (Uptime Kuma 3)": "Clave de API (Uptime Kuma 3)",
     "apiKeyHelp": "Ajustes > Claves de API; active también \"API and MCP\" en Ajustes > General",
     "Authentication": "Autenticación",
+    "certFingerprintHelp": "Solo se acepta este certificado (para un certificado autofirmado). Vacío: cualquier certificado (inseguro)",
+    "Certificate fingerprint (SHA-256)": "Huella digital del certificado (SHA-256)",
     "None (authentication disabled in Uptime Kuma)": "Ninguna (autenticación desactivada en Uptime Kuma)",
     "offlineDelayHelp": "info.connection solo pasa a false si la conexión sigue caída durante este tiempo",
     "Password": "Contraseña",
     "passwordHelp": "La cuenta no debe usar autenticación de dos factores",
+    "Read certificate fingerprint": "Leer la huella digital del certificado",
     "Report offline after": "Indicar desconectado tras",
     "Request timeout": "Tiempo de espera de solicitud",
     "Server address": "Dirección del servidor",
@@ -17,5 +20,5 @@
     "User name": "Usuario",
     "User name and password": "Usuario y contraseña",
     "Verify the server certificate": "Verificar el certificado del servidor",
-    "verifyTlsHelp": "Desactivar para un certificado autofirmado"
+    "verifyTlsHelp": "Desactivar para un certificado autofirmado y luego fijar su huella digital"
 }

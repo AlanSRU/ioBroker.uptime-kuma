@@ -47,12 +47,17 @@ Choose one way to log in:
 
 API keys created in Uptime Kuma 2 are for its `/metrics` endpoint only and cannot be used here.
 
+Over plain `http://` the password or API key crosses the network readable by anyone on the way. Use HTTPS where you can:
+Uptime Kuma serves it itself when given a certificate (`UPTIME_KUMA_SSL_CERT` and `UPTIME_KUMA_SSL_KEY`), or put it behind
+a reverse proxy.
+
 ## Setting up the adapter
 
 | Setting | Meaning |
 | --- | --- |
 | Server address | As in the browser, e.g. `http://192.168.1.10:3001` or `https://status.example.com`. A path is ignored. |
-| Verify the server certificate | Turn off for a self-signed certificate (HTTPS only). |
+| Verify the server certificate | HTTPS only. Leave on for a certificate from a public CA such as Let's Encrypt. Turn off for a self-signed certificate. |
+| Certificate fingerprint (SHA-256) | Shown when verification is off. With a fingerprint, the adapter accepts only that one certificate and sends nothing (no password or key) to a server presenting another. **Read certificate fingerprint** fetches it from the server; compare it with the one Uptime Kuma or your reverse proxy uses before saving. Empty: any certificate is accepted, which is insecure. |
 | Authentication | API key, user name and password, or none (see above). **Test connection** checks the values in the form. |
 | Request timeout | How long to wait for Uptime Kuma to answer (2-60 s). |
 | Report offline after | A dropped connection only sets `info.connection` to false when it stays down this long (0-600 s, default 30). Short restarts of Uptime Kuma then do not trigger alarms. |
@@ -103,6 +108,12 @@ sendTo('uptime-kuma.0', 'resumeMonitor', { monitor: 12 }, res => log(JSON.string
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Alan Paris) Certificate pinning: with verification off, accept only the server certificate with the configured SHA-256 fingerprint
+- (Alan Paris) Monitors inside a group are renamed when the group is renamed, moved or deleted
+- (Alan Paris) Uptime Kuma 2: log in only once the server is ready for it; right after a server start the first login could go unanswered
+
 ### 0.0.2 (2026-12-02)
 
 - (Alan Paris) Initial version: live monitor status, statistics, certificate info, summary, pause and resume

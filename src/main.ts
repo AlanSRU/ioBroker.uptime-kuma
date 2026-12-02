@@ -3,10 +3,11 @@
  */
 import * as utils from '@iobroker/adapter-core';
 import { KumaClient, KumaError } from './lib/client';
-import { parseSettings, type Settings } from './lib/config';
+import { cleanUrl, parseSettings, type Settings } from './lib/config';
 import { KumaModel, STATUS_NAMES } from './lib/model';
 import { ObjectWriter } from './lib/objects';
 import { monitorId, writeMonitor, writeServer, writeSummary } from './lib/states';
+import { fetchFingerprint } from './lib/tls';
 import { errorMessage, toNumber } from './lib/util';
 
 /** After a rejected login the same credentials are tried again after this long (they may have been fixed). */
@@ -67,7 +68,13 @@ class UptimeKuma extends utils.Adapter {
             this.log.warn('Using plain HTTP: the API key or password is sent unencrypted.');
         }
         if (settings.client.url.startsWith('https:') && !settings.client.verifyTls) {
-            this.log.info('Certificate verification is turned off for Uptime Kuma.');
+            if (settings.client.fingerprint) {
+                this.log.info(`Accepting only the Uptime Kuma certificate ${settings.client.fingerprint}`);
+            } else {
+                this.log.warn(
+                    'Certificate verification is turned off: any server can pose as Uptime Kuma. Pin the certificate fingerprint in the instance settings.',
+                );
+            }
         }
 
         await this.writer.load();
@@ -125,7 +132,10 @@ class UptimeKuma extends utils.Adapter {
             this.markDirty(r.changed, r.removed);
         });
         c.on('updateMonitorIntoList', (list: unknown) => this.markDirty(m.applyMonitorList(list, false).changed));
-        c.on('deleteMonitorFromList', (id: unknown) => this.markDirty([], m.applyDelete(id)));
+        c.on('deleteMonitorFromList', (id: unknown) => {
+            const r = m.applyDelete(id);
+            this.markDirty(r.changed, r.removed);
+        });
         c.on('heartbeat', (beat: unknown) => this.markDirty(m.applyHeartbeat(beat)));
         c.on('heartbeatList', (id: unknown, list: unknown) => this.markDirty(m.applyHeartbeatList(id, list)));
         c.on('heartbeatLists', (lists: unknown) => this.markDirty(m.applyHeartbeatLists(lists)));
@@ -364,6 +374,18 @@ class UptimeKuma extends utils.Adapter {
             switch (obj.command) {
                 case 'testConnection':
                     return reply({ result: await this.testConnection(msg) });
+                case 'readFingerprint': {
+                    const url = cleanUrl(msg.url);
+                    if (!url.startsWith('https:')) {
+                        return reply({ error: 'Enter an https:// address first' });
+                    }
+                    const u = new URL(url);
+                    // URL keeps the brackets of an IPv6 literal; tls.connect wants the bare address
+                    const host = u.hostname.replace(/^\[(.*)\]$/, '$1');
+                    const fp = await fetchFingerprint(host, Number(u.port) || 443, 10_000);
+                    // `native` makes the admin put the value into the form field
+                    return reply({ native: { certFingerprint: fp }, result: fp });
+                }
                 case 'getMonitors':
                     return reply({
                         result: [...this.model.monitors.values()].map(m => ({

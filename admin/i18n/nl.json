@@ -4,10 +4,13 @@
     "API key (Uptime Kuma 3)": "API-sleutel (Uptime Kuma 3)",
     "apiKeyHelp": "Instellingen > API-sleutels; schakel ook \"API and MCP\" in onder Instellingen > Algemeen",
     "Authentication": "Authenticatie",
+    "certFingerprintHelp": "Alleen dit certificaat wordt geaccepteerd (voor een zelfondertekend certificaat). Leeg: elk certificaat (onveilig)",
+    "Certificate fingerprint (SHA-256)": "Certificaatvingerafdruk (SHA-256)",
     "None (authentication disabled in Uptime Kuma)": "Geen (authenticatie uitgeschakeld in Uptime Kuma)",
     "offlineDelayHelp": "info.connection wordt pas false als een verbroken verbinding zo lang weg blijft",
     "Password": "Wachtwoord",
     "passwordHelp": "Het account mag geen tweefactorauthenticatie gebruiken",
+    "Read certificate fingerprint": "Certificaatvingerafdruk uitlezen",
     "Report offline after": "Offline melden na",
     "Request timeout": "Time-out van verzoeken",
     "Server address": "Serveradres",
@@ -17,5 +20,5 @@
     "User name": "Gebruikersnaam",
     "User name and password": "Gebruikersnaam en wachtwoord",
     "Verify the server certificate": "Servercertificaat controleren",
-    "verifyTlsHelp": "Uitschakelen voor een zelfondertekend certificaat"
+    "verifyTlsHelp": "Uitschakelen voor een zelfondertekend certificaat en daarna de vingerafdruk vastleggen"
 }

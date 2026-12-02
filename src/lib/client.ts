@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import * as http from 'node:http';
 import * as https from 'node:https';
 import { io, type Socket } from 'socket.io-client';
+import { PinnedAgent } from './tls';
 import { errorMessage } from './util';
 
 export type AuthMode = 'apiKey' | 'password' | 'none';
@@ -14,8 +15,10 @@ export interface ClientOptions {
         | { mode: 'apiKey'; apiKey: string }
         | { mode: 'password'; username: string; password: string }
         | { mode: 'none' };
-    /** false accepts any certificate (self-signed). */
+    /** false accepts any certificate (self-signed), unless `fingerprint` pins one. */
     verifyTls: boolean;
+    /** With verifyTls false: SHA-256 fingerprint of the only certificate accepted ('' = any). */
+    fingerprint: string;
     timeoutMs: number;
 }
 
@@ -85,9 +88,15 @@ export class KumaClient extends EventEmitter {
     /** One re-sign-in per connection attempt when a 3.x session cookie expired. */
     private resignedIn = false;
 
+    /** Accepts only the pinned certificate; set when the settings pin one. */
+    private readonly pinnedAgent?: PinnedAgent;
+
     /** @param opts - validated connection settings */
     public constructor(private readonly opts: ClientOptions) {
         super();
+        if (opts.url.startsWith('https:') && !opts.verifyTls && opts.fingerprint) {
+            this.pinnedAgent = new PinnedAgent(opts.fingerprint, opts.timeoutMs);
+        }
     }
 
     /** Connects and logs in. Errors are reported through `failed`, never thrown. */
@@ -189,6 +198,9 @@ export class KumaClient extends EventEmitter {
             transports: ['websocket'],
             extraHeaders: headers,
             rejectUnauthorized: this.opts.verifyTls,
+            // The WebSocket upgrade goes through this agent, so the pin also guards the socket. The socket.io
+            // types only allow string | boolean, but in Node the value is handed to `ws`, which takes an http.Agent.
+            ...(this.pinnedAgent ? { agent: this.pinnedAgent as unknown as boolean } : {}),
             timeout: this.opts.timeoutMs,
             reconnection: true,
             reconnectionDelay: 2000,
@@ -199,7 +211,6 @@ export class KumaClient extends EventEmitter {
         socket.on('connect', () => {
             this.authenticated = false;
             this.ready = false;
-            this.onConnect(socket).catch(err => this.fail(err));
         });
         socket.on('connect_error', err => {
             this.emit('failed', new KumaError('connection', describeConnectError(err)));
@@ -225,8 +236,10 @@ export class KumaClient extends EventEmitter {
         socket.on('autoLogin', () => {
             this.authenticated = true;
         });
+        // Uptime Kuma registers its `login` handler only after async work on connect and drops events sent
+        // earlier; `loginRequired` comes after all handlers are in place, so 2.x logs in from there.
         socket.on('loginRequired', () => {
-            this.onLoginRequired().catch(err => this.fail(err));
+            this.onLoginRequired(socket).catch(err => this.fail(err));
         });
         // registered first, so listeners of `ready` already see the monitor list
         for (const ev of DATA_EVENTS) {
@@ -243,11 +256,8 @@ export class KumaClient extends EventEmitter {
         });
     }
 
-    private async onConnect(socket: Socket): Promise<void> {
-        const a = this.opts.auth;
-        if (a.mode !== 'password' || this.flavor !== 'socketLogin') {
-            return; // header, cookie or no auth: the server logs us in on connect
-        }
+    /** 2.x login on the socket: with the token of an earlier login, else with user name and password. */
+    private async socketLogin(socket: Socket, a: { username: string; password: string }): Promise<void> {
         if (this.jwt) {
             const res = await this.ack(socket, 'loginByToken', this.jwt);
             if (res.ok) {
@@ -269,10 +279,10 @@ export class KumaClient extends EventEmitter {
     }
 
     /** The server says it does not know us. What that means depends on the login method. */
-    private async onLoginRequired(): Promise<void> {
+    private async onLoginRequired(socket: Socket): Promise<void> {
         const a = this.opts.auth;
         if (a.mode === 'password' && this.flavor === 'socketLogin') {
-            return; // 2.x always says so before the socket login; onConnect handles it
+            return this.socketLogin(socket, a); // 2.x says so on every connect
         }
         // Give a 'session' that may follow on the same tick a chance (3.x sends it before loginRequired otherwise)
         if (this.authenticated) {
@@ -354,8 +364,9 @@ export class KumaClient extends EventEmitter {
                         origin: new URL(this.opts.url).origin,
                     },
                     rejectUnauthorized: this.opts.verifyTls,
-                    // one-off request: no keep-alive socket left open (it would outlive a stop in compact mode)
-                    agent: false,
+                    // one-off request: no keep-alive socket left open (it would outlive a stop in compact mode);
+                    // the pinned agent does not keep sockets either
+                    agent: this.pinnedAgent ?? false,
                 },
                 res => {
                     const chunks: Buffer[] = [];
@@ -418,5 +429,9 @@ function describeConnectError(err: unknown): string {
     if (e.message === 'timeout') {
         return 'no answer (timeout)';
     }
-    return e.description?.message ?? e.message ?? String(err);
+    const text = e.description?.message ?? e.message ?? String(err);
+    if (/self[- ]signed|unable to verify|unable to get local issuer|certificate has expired|altnames/i.test(text)) {
+        return `${text}. For a self-signed certificate, turn off "Verify the server certificate" and pin its fingerprint in the instance settings.`;
+    }
+    return text;
 }

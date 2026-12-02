@@ -34,6 +34,33 @@
             "lg": 4,
             "xl": 4
         },
+        "certFingerprint": {
+            "type": "text",
+            "label": "Certificate fingerprint (SHA-256)",
+            "help": "certFingerprintHelp",
+            "newLine": true,
+            "hidden": "!(data.url || '').trim().toLowerCase().startsWith('https') || data.verifyTls !== false",
+            "xs": 12,
+            "sm": 12,
+            "md": 8,
+            "lg": 6,
+            "xl": 6
+        },
+        "readFingerprint": {
+            "type": "sendTo",
+            "command": "readFingerprint",
+            "label": "Read certificate fingerprint",
+            "jsonData": "{\"url\": ${JSON.stringify(data.url || '')}}",
+            "useNative": true,
+            "showProcess": true,
+            "variant": "outlined",
+            "hidden": "!(data.url || '').trim().toLowerCase().startsWith('https') || data.verifyTls !== false",
+            "xs": 12,
+            "sm": 12,
+            "md": 4,
+            "lg": 3,
+            "xl": 3
+        },
         "authMode": {
             "type": "select",
             "label": "Authentication",
@@ -89,7 +116,7 @@
             "type": "sendTo",
             "command": "testConnection",
             "label": "Test connection",
-            "jsonData": "{\"url\": ${JSON.stringify(data.url || '')}, \"authMode\": ${JSON.stringify(data.authMode || '')}, \"apiKey\": ${JSON.stringify(data.apiKey || '')}, \"username\": ${JSON.stringify(data.username || '')}, \"password\": ${JSON.stringify(data.password || '')}, \"verifyTls\": ${data.verifyTls !== false}, \"requestTimeout\": ${Number(data.requestTimeout) || 10}}",
+            "jsonData": "{\"url\": ${JSON.stringify(data.url || '')}, \"authMode\": ${JSON.stringify(data.authMode || '')}, \"apiKey\": ${JSON.stringify(data.apiKey || '')}, \"username\": ${JSON.stringify(data.username || '')}, \"password\": ${JSON.stringify(data.password || '')}, \"verifyTls\": ${data.verifyTls !== false}, \"certFingerprint\": ${JSON.stringify(data.certFingerprint || '')}, \"requestTimeout\": ${Number(data.requestTimeout) || 10}}",
             "showProcess": true,
             "variant": "outlined",
             "newLine": true,

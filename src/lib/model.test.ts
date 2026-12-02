@@ -133,9 +133,43 @@ describe('KumaModel', () => {
             const list = v3MonitorList();
             delete list[6];
             expect(m.applyMonitorList(list, true).removed).to.deep.equal([6]);
-            expect(m.applyDelete('5')).to.deep.equal([5]);
-            expect(m.applyDelete(99)).to.deep.equal([]);
+            expect(m.applyDelete('5')).to.deep.equal({ changed: [], removed: [5] });
+            expect(m.applyDelete(99)).to.deep.equal({ changed: [], removed: [] });
             expect([...m.monitors.keys()]).to.deep.equal([1, 2, 3, 4, 7]);
+        });
+
+        it('renames the monitors inside a group when the group is renamed, moved or deleted', () => {
+            // Uptime Kuma sends an update only for the edited monitor; the paths of its children must follow
+            const mon = (id: number, name: string, parent: number | null, pathName: string): object => ({
+                id,
+                name,
+                type: id === 2 ? 'http' : 'group',
+                active: true,
+                parent,
+                pathName,
+            });
+            const m = new KumaModel();
+            m.applyMonitorList(
+                {
+                    8: mon(8, 'Outer', null, 'Outer'),
+                    1: mon(1, 'Home', 8, 'Outer / Home'),
+                    2: mon(2, 'Proxmox', 1, 'Outer / Home / Proxmox'),
+                },
+                true,
+            );
+            // group 1 moved to the top level
+            const r = m.applyMonitorList({ 1: mon(1, 'Home', null, 'Home') }, false);
+            expect(r.changed).to.have.members([1, 2]);
+            expect(m.monitors.get(2)!.pathName).to.equal('Home / Proxmox');
+            // group 1 renamed
+            m.applyMonitorList({ 1: mon(1, 'House', null, 'House') }, false);
+            expect(m.monitors.get(2)!.pathName).to.equal('House / Proxmox');
+            // group 1 moved under 8 again, then 8 deleted: Uptime Kuma 2.x leaves the child at the top level
+            m.applyMonitorList({ 1: mon(1, 'House', 8, 'Outer / House') }, false);
+            expect(m.monitors.get(2)!.pathName).to.equal('Outer / House / Proxmox');
+            expect(m.applyDelete(8)).to.deep.equal({ changed: [1, 2], removed: [8] });
+            expect(m.monitors.get(1)!.pathName).to.equal('House');
+            expect(m.monitors.get(2)!.pathName).to.equal('House / Proxmox');
         });
 
         it('ignores events for unknown monitors and junk payloads', () => {

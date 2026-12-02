@@ -1,7 +1,11 @@
 // Minimal Uptime Kuma stand-in for tests. Speaks the 2.x flavour (socket login + JWT) or the 3.x flavour
 // (API key header, or HTTP sign-in + session cookie; history only after "dashboardRendered").
+import { X509Certificate } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import * as http from 'node:http';
+import * as https from 'node:https';
 import type { AddressInfo } from 'node:net';
+import * as path from 'node:path';
 import { Server, type Socket } from 'socket.io';
 import { history, INFO_2, INFO_3, v2MonitorList, v3MonitorList, v3Stats } from './fixtures/kuma';
 
@@ -11,26 +15,52 @@ export const API_KEY = 'uk1_testkey';
 const JWT = 'jwt-token';
 const COOKIE = 'better-auth.session_token=sess123';
 
+// self-signed test certificate for 127.0.0.1 (test use only)
+const TLS_CERT = readFileSync(path.join(__dirname, 'fixtures', 'test-cert.pem'));
+const TLS_KEY = readFileSync(path.join(__dirname, 'fixtures', 'test-key.pem'));
+export const CERT_FINGERPRINT = new X509Certificate(TLS_CERT).fingerprint256;
+
 export class MockKuma {
     public monitors: Record<string, Record<string, unknown>>;
     public readonly calls: Array<{ event: string; args: unknown[] }> = [];
+    /** HTTP requests and WebSocket upgrades received (anything a client sent after the TLS handshake). */
+    public requests = 0;
+    /**
+     * Delay between connect and registering the event handlers. Uptime Kuma 2.x awaits database reads
+     * (sendInfo) before it registers `login`, so events a client sends earlier are dropped; it emits
+     * `loginRequired` only after all handlers are in place.
+     */
+    public handlerDelayMs = 0;
     /** Set false to make the server refuse every login. */
     public acceptLogins = true;
     private server?: http.Server;
     private io?: Server;
     private port = 0;
 
-    public constructor(public readonly flavor: '2' | '3') {
+    /**
+     * @param flavor - Uptime Kuma major version to emulate
+     * @param tls - serve HTTPS with the self-signed test certificate
+     */
+    public constructor(
+        public readonly flavor: '2' | '3',
+        public readonly tls = false,
+    ) {
         this.monitors = flavor === '2' ? v2MonitorList() : v3MonitorList();
     }
 
     public get url(): string {
-        return `http://127.0.0.1:${this.port}`;
+        return `${this.tls ? 'https' : 'http'}://127.0.0.1:${this.port}`;
     }
 
     /** Starts listening (on the previous port after a stop, so clients can reconnect). */
     public async start(): Promise<number> {
-        this.server = http.createServer((req, res) => this.onHttp(req, res));
+        const handler = (req: http.IncomingMessage, res: http.ServerResponse): void => this.onHttp(req, res);
+        this.server = this.tls
+            ? https.createServer({ cert: TLS_CERT, key: TLS_KEY }, handler)
+            : http.createServer(handler);
+        // registered before socket.io's own listeners, so upgrades are counted too
+        this.server.prependListener('request', () => this.requests++);
+        this.server.prependListener('upgrade', () => this.requests++);
         this.io = new Server(this.server);
         this.io.on('connection', socket => this.onConnection(socket));
         await new Promise<void>(resolve => this.server!.listen(this.port, '127.0.0.1', resolve));
@@ -92,7 +122,14 @@ export class MockKuma {
             this.calls.push({ event, args: args.filter(a => typeof a !== 'function') });
         });
         socket.emit('info', { primaryBaseURL: null, serverTimezone: 'UTC' });
+        if (this.handlerDelayMs) {
+            setTimeout(() => socket.connected && this.registerHandlers(socket), this.handlerDelayMs);
+        } else {
+            this.registerHandlers(socket);
+        }
+    }
 
+    private registerHandlers(socket: Socket): void {
         if (this.flavor === '3') {
             const auth = socket.handshake.headers.authorization;
             const cookie = socket.handshake.headers.cookie ?? '';
@@ -104,7 +141,6 @@ export class MockKuma {
                 socket.emit('loginRequired');
             }
         } else {
-            socket.emit('loginRequired');
             socket.on('login', (data: Record<string, unknown>, cb: (r: unknown) => void) => {
                 if (this.acceptLogins && data?.username === USER && data?.password === PASSWORD) {
                     cb({ ok: true, token: JWT });
@@ -141,6 +177,10 @@ export class MockKuma {
             socket.emit('monitorList', this.monitors);
             cb?.({ ok: true });
         });
+        if (this.flavor === '2') {
+            // as in Uptime Kuma: only after every handler is registered
+            socket.emit('loginRequired');
+        }
     }
 
     private afterLogin(socket: Socket): void {

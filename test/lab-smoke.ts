@@ -71,7 +71,7 @@ async function run(label: string, opts: ClientOptions, ms = 25_000, pauseId?: nu
 }
 
 void (async () => {
-    const base = { verifyTls: true, timeoutMs: 10_000 };
+    const base = { verifyTls: true, fingerprint: '', timeoutMs: 10_000 };
     const pw = { mode: 'password' as const, username: env.KUMA_USER, password: env.KUMA_PASS };
     const only = process.argv[2];
     if (!only || only === 'pw2') {

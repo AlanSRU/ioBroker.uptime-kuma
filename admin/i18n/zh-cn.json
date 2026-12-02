@@ -4,10 +4,13 @@
     "API key (Uptime Kuma 3)": "API 密钥（Uptime Kuma 3）",
     "apiKeyHelp": "设置 > API 密钥；并在 设置 > 常规 中启用 \"API and MCP\"",
     "Authentication": "身份验证",
+    "certFingerprintHelp": "只接受此证书（用于自签名证书）。留空：接受任何证书（不安全）",
+    "Certificate fingerprint (SHA-256)": "证书指纹 (SHA-256)",
     "None (authentication disabled in Uptime Kuma)": "无（Uptime Kuma 中已禁用身份验证）",
     "offlineDelayHelp": "连接中断持续超过此时间后，info.connection 才会变为 false",
     "Password": "密码",
     "passwordHelp": "该账户不能启用双重身份验证",
+    "Read certificate fingerprint": "读取证书指纹",
     "Report offline after": "多久后报告离线",
     "Request timeout": "请求超时",
     "Server address": "服务器地址",
@@ -17,5 +20,5 @@
     "User name": "用户名",
     "User name and password": "用户名和密码",
     "Verify the server certificate": "验证服务器证书",
-    "verifyTlsHelp": "使用自签名证书时请关闭"
+    "verifyTlsHelp": "自签名证书请关闭此项，然后固定其指纹"
 }

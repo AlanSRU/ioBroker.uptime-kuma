@@ -109,16 +109,53 @@ export class KumaModel {
             }
             this.listComplete = true;
         }
+        for (const id of this.refreshPaths()) {
+            if (!changed.includes(id)) {
+                changed.push(id);
+            }
+        }
         return { changed, removed };
     }
 
-    /** `deleteMonitorFromList`. */
-    public applyDelete(id: unknown): number[] {
+    /** `deleteMonitorFromList`. Uptime Kuma moves the children of a deleted group to the top level. */
+    public applyDelete(id: unknown): { changed: number[]; removed: number[] } {
         const n = toNumber(id);
-        if (n !== undefined && this.monitors.delete(n)) {
-            return [n];
+        if (n === undefined || !this.monitors.delete(n)) {
+            return { changed: [], removed: [] };
         }
-        return [];
+        for (const m of this.monitors.values()) {
+            if (m.parent === n) {
+                m.parent = undefined;
+            }
+        }
+        return { changed: this.refreshPaths(), removed: [n] };
+    }
+
+    /**
+     * Rebuilds the "Group / Name" paths from the parent chain. Uptime Kuma sends an update only for the
+     * monitor that was edited, so the paths of the monitors inside a renamed or moved group would go stale.
+     * A path with a parent we do not know keeps what the server sent.
+     *
+     * @returns ids whose path changed
+     */
+    private refreshPaths(): number[] {
+        const changed: number[] = [];
+        const pathOf = (m: MonitorInfo, depth: number): string | undefined => {
+            if (m.parent === undefined) {
+                return m.name;
+            }
+            const p = this.monitors.get(m.parent);
+            const pp = p && depth < 32 ? pathOf(p, depth + 1) : undefined;
+            return pp === undefined ? undefined : `${pp} / ${m.name}`;
+        };
+        for (const m of this.monitors.values()) {
+            const path = pathOf(m, 0);
+            if (path !== undefined && path !== m.pathName) {
+                m.pathName = path;
+                changed.push(m.id);
+            }
+        }
+        return changed;
     }
 
     /** Live `heartbeat`. 3.x carries the monitor's statistics along. */

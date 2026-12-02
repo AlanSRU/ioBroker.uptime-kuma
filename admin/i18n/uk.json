@@ -4,10 +4,13 @@
     "API key (Uptime Kuma 3)": "Ключ API (Uptime Kuma 3)",
     "apiKeyHelp": "Налаштування > Ключі API; також увімкніть \"API and MCP\" у Налаштування > Загальні",
     "Authentication": "Автентифікація",
+    "certFingerprintHelp": "Приймається лише цей сертифікат (для самопідписаного сертифіката). Порожньо: будь-який сертифікат (небезпечно)",
+    "Certificate fingerprint (SHA-256)": "Відбиток сертифіката (SHA-256)",
     "None (authentication disabled in Uptime Kuma)": "Немає (автентифікацію вимкнено в Uptime Kuma)",
     "offlineDelayHelp": "info.connection стає false, лише якщо з'єднання відсутнє довше за цей час",
     "Password": "Пароль",
     "passwordHelp": "Обліковий запис не повинен використовувати двофакторну автентифікацію",
+    "Read certificate fingerprint": "Прочитати відбиток сертифіката",
     "Report offline after": "Повідомляти про відключення через",
     "Request timeout": "Тайм-аут запиту",
     "Server address": "Адреса сервера",
@@ -17,5 +20,5 @@
     "User name": "Ім'я користувача",
     "User name and password": "Ім'я користувача та пароль",
     "Verify the server certificate": "Перевіряти сертифікат сервера",
-    "verifyTlsHelp": "Вимкніть для самопідписаного сертифіката"
+    "verifyTlsHelp": "Вимкніть для самопідписаного сертифіката, потім закріпіть його відбиток"
 }

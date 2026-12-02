@@ -41,6 +41,25 @@ describe('config', () => {
         expect(s2.settings?.client.verifyTls).to.equal(false);
         expect(s2.settings?.offlineDelayMs).to.equal(30_000);
     });
+
+    it('normalises a pinned fingerprint and uses it only for HTTPS without CA verification', () => {
+        const base = { url: 'https://k', authMode: 'none', verifyTls: false };
+        const hex = 'a3e2dbf9e2121b78c25eed0496c9a2c5208e622fed363af9381a940a6f4cd685';
+        const fp = parseSettings({ ...base, certFingerprint: ` ${hex} ` }).settings?.client.fingerprint;
+        expect(fp).to.equal(hex.toUpperCase().match(/../g)!.join(':'));
+        expect(
+            parseSettings({ ...base, certFingerprint: `sha256 Fingerprint=${fp}` }).settings?.client.fingerprint,
+        ).to.equal(fp);
+        expect(parseSettings({ ...base, certFingerprint: 'abc' }).errors).to.have.length(1);
+        expect(parseSettings({ ...base, certFingerprint: '' }).settings?.client.fingerprint).to.equal('');
+        // ignored (and not validated) where it means nothing
+        expect(
+            parseSettings({ ...base, verifyTls: true, certFingerprint: 'abc' }).settings?.client.fingerprint,
+        ).to.equal('');
+        expect(
+            parseSettings({ ...base, url: 'http://k', certFingerprint: 'abc' }).settings?.client.fingerprint,
+        ).to.equal('');
+    });
 });
 
 describe('util', () => {

@@ -107,6 +107,7 @@
     "username": "",
     "password": "",
     "verifyTls": true,
+    "certFingerprint": "",
     "requestTimeout": 10,
     "offlineDelay": 30
   },

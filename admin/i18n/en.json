@@ -4,10 +4,13 @@
     "API key (Uptime Kuma 3)": "API key (Uptime Kuma 3)",
     "apiKeyHelp": "Settings > API Keys; also enable \"API and MCP\" under Settings > General",
     "Authentication": "Authentication",
+    "certFingerprintHelp": "Only this certificate is accepted (for a self-signed certificate). Empty: any certificate (insecure)",
+    "Certificate fingerprint (SHA-256)": "Certificate fingerprint (SHA-256)",
     "None (authentication disabled in Uptime Kuma)": "None (authentication disabled in Uptime Kuma)",
     "offlineDelayHelp": "info.connection only turns false when a dropped connection stays down this long",
     "Password": "Password",
     "passwordHelp": "The account must not use two-factor authentication",
+    "Read certificate fingerprint": "Read certificate fingerprint",
     "Report offline after": "Report offline after",
     "Request timeout": "Request timeout",
     "Server address": "Server address",
@@ -17,5 +20,5 @@
     "User name": "User name",
     "User name and password": "User name and password",
     "Verify the server certificate": "Verify the server certificate",
-    "verifyTlsHelp": "Turn off for a self-signed certificate"
+    "verifyTlsHelp": "Turn off for a self-signed certificate, then pin its fingerprint"
 }

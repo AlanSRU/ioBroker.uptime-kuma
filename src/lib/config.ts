@@ -1,4 +1,5 @@
 import type { ClientOptions } from './client';
+import { isSha256Fingerprint, normalizeFingerprint } from './tls';
 import { clamp, toStr } from './util';
 
 /** Limits enforced in code; the admin UI uses the same numbers but is not relied upon. */
@@ -68,6 +69,18 @@ export function parseSettings(raw: ioBroker.AdapterConfig | Record<string, unkno
         auth = { mode: 'apiKey', apiKey };
     }
 
+    const verifyTls = cfg.verifyTls !== false;
+    // a pin only means something for HTTPS without CA verification
+    let fingerprint = '';
+    if (url.startsWith('https:') && !verifyTls) {
+        fingerprint = normalizeFingerprint(toStr(cfg.certFingerprint) ?? '');
+        if (fingerprint && !isSha256Fingerprint(fingerprint)) {
+            errors.push(
+                'The certificate fingerprint is not a SHA-256 fingerprint (64 hex digits). Use "Read certificate fingerprint" in the instance settings.',
+            );
+        }
+    }
+
     if (errors.length) {
         return { errors };
     }
@@ -77,7 +90,8 @@ export function parseSettings(raw: ioBroker.AdapterConfig | Record<string, unkno
             client: {
                 url,
                 auth,
-                verifyTls: cfg.verifyTls !== false,
+                verifyTls,
+                fingerprint,
                 timeoutMs:
                     clamp(
                         cfg.requestTimeout,
